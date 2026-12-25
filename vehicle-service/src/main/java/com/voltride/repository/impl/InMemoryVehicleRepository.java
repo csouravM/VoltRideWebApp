@@ -7,9 +7,11 @@ import com.voltride.domain.Vehicle;
 import com.voltride.exception.DuplicateVehicleIdException;
 import com.voltride.repository.VehicleRepository;
 import com.voltride.util.DistanceCalculator;
+import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
+@Repository
 public class InMemoryVehicleRepository implements VehicleRepository {
 
     private final Map<String, Vehicle> vehicleStore = new HashMap<>();

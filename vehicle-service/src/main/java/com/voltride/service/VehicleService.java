@@ -5,10 +5,12 @@ import com.voltride.common.VehicleStatus;
 import com.voltride.domain.GeoLocation;
 import com.voltride.domain.Vehicle;
 import com.voltride.repository.VehicleRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
+@Service
 public class VehicleService {
     private final VehicleRepository vehicleRepository;
 
