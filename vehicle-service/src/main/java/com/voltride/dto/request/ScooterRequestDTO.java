@@ -25,4 +25,4 @@ public record ScooterRequestDTO(
 
         @NotNull @Positive Integer maxSpeedKmph
 
-) {}
+) implements VehicleRequestDTO {}

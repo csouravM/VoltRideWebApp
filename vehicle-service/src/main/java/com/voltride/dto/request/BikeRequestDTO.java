@@ -25,4 +25,4 @@ public record BikeRequestDTO(
 
         @NotNull Boolean pedalAssist
 
-) {}
+) implements VehicleRequestDTO {}
