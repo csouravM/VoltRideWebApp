@@ -3,6 +3,7 @@ package com.voltride.domain;
 import com.voltride.common.VehicleStatus;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public abstract class Vehicle {
     private final String vehicleId;
@@ -21,14 +22,13 @@ public abstract class Vehicle {
             throw new IllegalArgumentException("Vehicle ID must not be blank");
         }
 
-        validateRentalPrice(rentalPricePerHour);
         validateBatteryPercentage(batteryPercentage);
         validateGeoLocation(geoLocation);
 
         this.vehicleId = vehicleId;
         this.brand = brand;
         this.model = model;
-        this.rentalPricePerHour = rentalPricePerHour;
+        this.rentalPricePerHour = normalizeRentalPrice(rentalPricePerHour);
         this.batteryPercentage = batteryPercentage;
         this.location = location;
         this.status = VehicleStatus.AVAILABLE;
@@ -64,8 +64,7 @@ public abstract class Vehicle {
     }
 
     public void setRentalPricePerHour(BigDecimal rentalPricePerHour) {
-        validateRentalPrice(rentalPricePerHour);
-        this.rentalPricePerHour = rentalPricePerHour;
+        this.rentalPricePerHour = normalizeRentalPrice(rentalPricePerHour);
     }
 
     public void setBatteryPercentage(int batteryPercentage) {
@@ -125,6 +124,16 @@ public abstract class Vehicle {
                 ", geoLocation=" + geoLocation;
     }
 
+    private static BigDecimal normalizeRentalPrice(BigDecimal price) {
+
+        validateRentalPrice(price);
+
+        if( price.scale()>2){
+            throw new IllegalArgumentException("Price cannot have more than 2 decimal places");
+        }
+
+        return price.setScale(2, RoundingMode.UNNECESSARY);
+    }
     @Override
     public String toString() {
         return "Vehicle{" + describeVehicleFields() + '}';

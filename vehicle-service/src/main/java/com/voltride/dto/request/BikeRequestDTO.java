@@ -11,7 +11,10 @@ public record BikeRequestDTO(
 
         @NotBlank String model,
 
-        @NotNull @Positive BigDecimal rentalPricePerHour,
+        @NotNull @Positive
+        @Digits(integer = 10, fraction = 2,
+                message = "Rental price must have at most 10 integer digits and 2 decimal places")
+        BigDecimal rentalPricePerHour,
 
         @NotNull @Min(0) @Max(100) Integer batteryPercentage,
 
