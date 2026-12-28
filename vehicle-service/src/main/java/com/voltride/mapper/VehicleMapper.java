@@ -4,6 +4,8 @@ import com.voltride.domain.*;
 import com.voltride.dto.request.*;
 import com.voltride.dto.response.VehicleResponseDTO;
 
+import java.util.List;
+
 public final class VehicleMapper {
     private VehicleMapper() {
     }
@@ -78,5 +80,9 @@ public final class VehicleMapper {
             case ScooterRequestDTO scooter -> toScooter(scooter);
             case BikeRequestDTO bike -> toBike(bike);
         };
+    }
+
+    public static List<VehicleResponseDTO> toResponseList(List<Vehicle> vehicleList){
+        return vehicleList.stream().map(VehicleMapper::toResponse).toList();
     }
 }

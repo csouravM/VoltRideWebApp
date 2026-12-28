@@ -52,6 +52,8 @@ public interface VehicleRepository {
 
     List<Vehicle> findVehiclesSortedByRate(SortDirection direction);
 
+    List<Vehicle> findVehiclesByLocationSortedByRate(String location, SortDirection direction);
+
     List<Vehicle> findVehiclesByStatusSortedByRate(VehicleStatus status, SortDirection direction);
 
     List<Vehicle> findVehiclesByLocationAndStatusSortedByRate(String location, VehicleStatus status, SortDirection direction);

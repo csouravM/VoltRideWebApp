@@ -56,32 +56,64 @@ public class VehicleService {
     }
 
     public List<Vehicle> findAvailableVehiclesByLocation(String location) {
-        return findVehiclesByLocation(location).stream().filter(v -> v.getStatus().equals(VehicleStatus.AVAILABLE)).toList();
+        return findVehicles(location, VehicleStatus.AVAILABLE, null);
     }
 
-    public List<Vehicle> getVehiclesSortedByRate(SortDirection direction){
+    // A missing direction means the caller did not request sorting.
+    public List<Vehicle> findVehicles(String location, VehicleStatus status, SortDirection direction) {
+        if (direction != null) {
+            return sortedCatalogue(location, status, direction);
+        }
+        if (location == null) {
+            return status == null ? getAllVehicles() : findVehiclesByStatus(status);
+        }
+        List<Vehicle> localVehicles = findVehiclesByLocation(location);
+        return status == null ? localVehicles : localVehicles.stream()
+                .filter(vehicle -> vehicle.getStatus() == status)
+                .toList();
+    }
+
+    private List<Vehicle> sortedCatalogue(String location, VehicleStatus status, SortDirection direction) {
+        if (location == null) {
+            return status == null ? getVehiclesSortedByRate(direction)
+                    : List.copyOf(vehicleRepository.findVehiclesByStatusSortedByRate(status, direction));
+        }
+        return sortedByLocation(location, status, direction);
+    }
+
+    private List<Vehicle> sortedByLocation(String location, VehicleStatus status, SortDirection direction) {
+        String place = validateVehicleLocation(location);
+        return List.copyOf(status == null
+                ? vehicleRepository.findVehiclesByLocationSortedByRate(place, direction)
+                : vehicleRepository.findVehiclesByLocationAndStatusSortedByRate(place, status, direction));
+    }
+
+    public List<Vehicle> getVehiclesSortedByRate(SortDirection direction) {
         return List.copyOf(vehicleRepository.findVehiclesSortedByRate(direction));
     }
 
-    public List<Vehicle> findAvailableVehiclesSortedByRate(SortDirection direction){
-        return List.copyOf(vehicleRepository.findVehiclesByStatusSortedByRate(VehicleStatus.AVAILABLE, direction));
+    public List<Vehicle> findAvailableVehiclesSortedByRate(SortDirection direction) {
+        return sortedCatalogue(null, VehicleStatus.AVAILABLE, direction);
     }
 
-    public List<Vehicle> findAvailableVehiclesByLocationSortedByRate(String location, SortDirection direction){
-        String validatedLocation = validateVehicleLocation(location);
-        return List.copyOf(vehicleRepository.findVehiclesByLocationAndStatusSortedByRate(validatedLocation, VehicleStatus.AVAILABLE, direction));
+    public List<Vehicle> findAvailableVehiclesByLocationSortedByRate(String location, SortDirection direction) {
+        return sortedByLocation(location, VehicleStatus.AVAILABLE, direction);
     }
 
     public List<Vehicle> findNearbyVehicles(GeoLocation location, double radiusKm) {
-        validateRadius(radiusKm);
-        validateSearchOrigin(location);
-        return vehicleRepository.findVehiclesWithinRadius(location, radiusKm);
+        return findNearbyVehicles(location, radiusKm, null);
     }
 
     public List<Vehicle> findNearbyAvailableVehicles(GeoLocation location, double radiusKm) {
+        return findNearbyVehicles(location, radiusKm, VehicleStatus.AVAILABLE);
+    }
+
+    public List<Vehicle> findNearbyVehicles(GeoLocation location, double radiusKm, VehicleStatus status) {
         validateRadius(radiusKm);
         validateSearchOrigin(location);
-        return vehicleRepository.findVehiclesByStatusWithinRadius(VehicleStatus.AVAILABLE, location, radiusKm);
+        return status == null
+                ? vehicleRepository.findVehiclesWithinRadius(location, radiusKm)
+                : vehicleRepository.findVehiclesByStatusWithinRadius(status, location, radiusKm);
     }
 
     private static void validateVehicleStatus(VehicleStatus status) {

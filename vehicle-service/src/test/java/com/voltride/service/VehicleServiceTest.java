@@ -1,8 +1,11 @@
 package com.voltride.service;
 
+import com.voltride.common.SortDirection;
+import com.voltride.common.VehicleStatus;
 import com.voltride.domain.ElectricBike;
 import com.voltride.domain.ElectricScooter;
 import com.voltride.domain.GeoLocation;
+import com.voltride.domain.Vehicle;
 import com.voltride.exception.DuplicateVehicleIdException;
 import com.voltride.repository.VehicleRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,13 +15,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-import java.math.BigDecimal;
-import com.voltride.domain.Vehicle;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class VehicleServiceTest {
@@ -58,6 +61,37 @@ public class VehicleServiceTest {
                 true,
                 new GeoLocation(22.89, 88.42)
         );
+    }
+
+    @Test
+    void shouldNormalizeLocationForSortedSearch() {
+        when(vehicleRepository.findVehiclesByLocationSortedByRate("Kolkata", SortDirection.ASC))
+                .thenReturn(List.of(scooter, bike));
+        assertEquals(List.of(scooter, bike), vehicleService.findVehicles(" Kolkata ", null, SortDirection.ASC));
+        verify(vehicleRepository).findVehiclesByLocationSortedByRate("Kolkata", SortDirection.ASC);
+    }
+
+    @Test
+    void shouldDelegateCombinedSortToRepository() {
+        vehicleService.findVehicles(" Kolkata ", VehicleStatus.AVAILABLE, SortDirection.DESC);
+        verify(vehicleRepository).findVehiclesByLocationAndStatusSortedByRate(
+                "Kolkata", VehicleStatus.AVAILABLE, SortDirection.DESC);
+    }
+
+    @Test
+    void shouldPassOtherStatusesToRadiusSearch() {
+        GeoLocation origin = bike.getGeoLocation();
+        vehicleService.findNearbyVehicles(origin, 2, VehicleStatus.RENTED);
+        verify(vehicleRepository).findVehiclesByStatusWithinRadius(VehicleStatus.RENTED, origin, 2);
+    }
+
+    @Test
+    void shouldRejectInvalidRadiusBeforeRepositoryAccess() {
+        for (double radius : new double[]{0, -1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> vehicleService.findNearbyVehicles(bike.getGeoLocation(), radius, VehicleStatus.AVAILABLE));
+        }
+        verifyNoInteractions(vehicleRepository);
     }
 
     @Test

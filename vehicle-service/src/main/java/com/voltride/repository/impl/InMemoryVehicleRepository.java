@@ -91,6 +91,11 @@ public class InMemoryVehicleRepository implements VehicleRepository {
     }
 
     @Override
+    public List<Vehicle> findVehiclesByLocationSortedByRate(String location, SortDirection direction) {
+        return findVehiclesByLocation(location).stream().sorted(getRentalPriceComparator(direction)).toList();
+    }
+
+    @Override
     public List<Vehicle> findVehiclesByStatusSortedByRate(VehicleStatus status, SortDirection direction) {
         return findVehiclesByStatus(status).stream().sorted(getRentalPriceComparator(direction)).toList();
     }
