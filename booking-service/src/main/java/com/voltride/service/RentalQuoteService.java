@@ -2,37 +2,38 @@ package com.voltride.service;
 
 import com.voltride.common.PricingPlan;
 import com.voltride.domain.RentalQuote;
-import com.voltride.domain.Vehicle;
-import com.voltride.exception.VehicleNotFoundException;
+//import com.voltride.domain.Vehicle;
+//import com.voltride.exception.VehicleNotFoundException;
 import com.voltride.pricing.DailyPricingStrategy;
 import com.voltride.pricing.HourlyPricingStrategy;
 import com.voltride.pricing.PricingResult;
 import com.voltride.pricing.PricingStrategy;
-import com.voltride.repository.VehicleRepository;
-
+//import com.voltride.repository.VehicleRepository;
+import com.voltride.client.VehicleClient;
+import com.voltride.dto.VehicleResponseDTO;
+import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
+@Service
 public class RentalQuoteService {
 
-    private final VehicleRepository vehicleRepository;
+    private final VehicleClient  vehicleClient ;
 
-    public RentalQuoteService(VehicleRepository vehicleRepository) {
-        if (vehicleRepository == null) {
-            throw new IllegalArgumentException("Vehicle repository must not be null");
-        }
-        this.vehicleRepository = vehicleRepository;
+    public RentalQuoteService(VehicleClient  vehicleClient ) {
+        this.vehicleClient  = vehicleClient;
     }
 
     public RentalQuote generateQuote(String vehicleId, LocalDateTime startTime, LocalDateTime endTime, PricingPlan pricingPlan) {
 
         validateRequest(vehicleId, startTime, endTime, pricingPlan);
 
-        Vehicle vehicle = vehicleRepository.findById(vehicleId).orElseThrow(() -> new VehicleNotFoundException(vehicleId));
+        VehicleResponseDTO vehicle = vehicleClient.getVehicleById(vehicleId);
+
         // Step 3: Retrieve hourly rental rate
 
-        BigDecimal hourlyRate = vehicle.getRentalPricePerHour();
+        BigDecimal hourlyRate = vehicle.rentalPricePerHour();
         // Step 4: Calculate duration
 
         Duration duration = Duration.between(startTime, endTime);

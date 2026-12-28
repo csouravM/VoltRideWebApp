@@ -3,6 +3,7 @@ package com.voltride.repository.impl;
 import com.voltride.domain.Booking;
 import com.voltride.exception.BookingConflictException;
 import com.voltride.repository.BookingRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
+@Repository
 public class InMemoryBookingRepository implements BookingRepository {
 
     private final Map<String, VehicleSchedule> schedules = new ConcurrentHashMap<>();

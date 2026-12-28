@@ -1,6 +1,7 @@
 package com.voltride.repository;
 
 import com.voltride.domain.Booking;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
