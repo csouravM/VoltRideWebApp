@@ -1,8 +1,7 @@
 package com.voltride.mapper;
 
 import com.voltride.domain.RentalQuote;
-import com.voltride.dto.RentalQuoteRequestDTO;
-import com.voltride.dto.RentalQuoteResponseDTO;
+import com.voltride.dto.response.RentalQuoteResponseDTO;
 
 public final class RentalQuoteMapper {
     private RentalQuoteMapper() {

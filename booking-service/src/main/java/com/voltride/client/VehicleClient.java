@@ -1,6 +1,6 @@
 package com.voltride.client;
 
-import com.voltride.dto.VehicleResponseDTO;
+import com.voltride.dto.response.VehicleResponseDTO;
 
 public interface VehicleClient {
 

@@ -1,6 +1,6 @@
 package com.voltride.client;
 
-import com.voltride.dto.VehicleResponseDTO;
+import com.voltride.dto.response.VehicleResponseDTO;
 import com.voltride.exception.VehicleNotFoundException;
 import com.voltride.exception.VehicleServiceException;
 import org.springframework.beans.factory.annotation.Value;

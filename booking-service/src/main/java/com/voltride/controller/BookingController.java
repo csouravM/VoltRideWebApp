@@ -1,10 +1,16 @@
 package com.voltride.controller;
 
-import com.voltride.dto.RentalQuoteRequestDTO;
-import com.voltride.dto.RentalQuoteResponseDTO;
+import com.voltride.domain.Booking;
+import com.voltride.dto.request.BookingRequestDTO;
+import com.voltride.dto.request.RentalQuoteRequestDTO;
+import com.voltride.dto.response.BookingResponseDTO;
+import com.voltride.dto.response.RentalQuoteResponseDTO;
+import com.voltride.mapper.BookingMapper;
 import com.voltride.mapper.RentalQuoteMapper;
+import com.voltride.service.BookingService;
 import com.voltride.service.RentalQuoteService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,12 +19,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/bookings")
-public class RentalQuoteController {
+public class BookingController {
 
     private final RentalQuoteService rentalQuoteService;
 
-    public RentalQuoteController(RentalQuoteService rentalQuoteService) {
+    private final BookingService bookingService;
+
+    public BookingController(RentalQuoteService rentalQuoteService, BookingService bookingService) {
         this.rentalQuoteService = rentalQuoteService;
+        this.bookingService = bookingService;
     }
 
     @PostMapping("/quotes")
@@ -34,5 +43,20 @@ public class RentalQuoteController {
         );
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping
+    public ResponseEntity<BookingResponseDTO> createBooking(@Valid @RequestBody BookingRequestDTO request) {
+        BookingResponseDTO response = BookingMapper.toResponse(
+                bookingService.createBooking(
+                        request.customerId(),
+                        request.vehicleId(),
+                        request.startTime(),
+                        request.endTime()
+                )
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+
     }
 }

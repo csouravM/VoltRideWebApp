@@ -10,7 +10,7 @@ import com.voltride.pricing.PricingResult;
 import com.voltride.pricing.PricingStrategy;
 //import com.voltride.repository.VehicleRepository;
 import com.voltride.client.VehicleClient;
-import com.voltride.dto.VehicleResponseDTO;
+import com.voltride.dto.response.VehicleResponseDTO;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.Duration;

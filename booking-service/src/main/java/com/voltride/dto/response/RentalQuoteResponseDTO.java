@@ -1,4 +1,4 @@
-package com.voltride.dto;
+package com.voltride.dto.response;
 
 import com.voltride.common.PricingPlan;
 
